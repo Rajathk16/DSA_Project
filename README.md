@@ -1,66 +1,108 @@
-# Train Route Demo
+# Train Route Management System
 
-This small C++ demo implements a doubly-linked list of stations and prints step-by-step output that is suitable for taking a clean screenshot.
+A simple C++ program that demonstrates linked list operations for managing a train route with stations. This program allows users to insert, delete, display, and count stations in a train route through an interactive menu.
 
-## Files
+## Features
 
-- `train_route.cpp` — Demo program that shows adding, inserting, removing stations and prints a boxed final route.
+- **Insert Operations**:
+  - Insert station at the beginning
+  - Insert station at the end
+  - Insert station at a specific position
 
-## Build (Windows PowerShell)
+- **Delete Operations**:
+  - Delete the first station
+  - Delete the last station
+  - Delete a station by name
 
-If you have `g++` installed (MinGW, MSYS2, or similar), run:
+- **Display and Count**:
+  - Display the entire train route
+  - Count the total number of stations
 
-```powershell
-g++ train_route.cpp -o train_route.exe
-.\train_route.exe
+- **Memory Management**: Automatic memory cleanup with destructor to prevent memory leaks.
+
+## Prerequisites
+
+- C++ compiler (e.g., g++, clang++)
+- Standard C++ libraries (iostream, string)
+
+## Compilation
+
+Compile the program using a C++ compiler:
+
+```bash
+g++ train_route.cpp -o train_route
 ```
 
-Or compile and run in two commands:
+## Running the Program
 
-```powershell
-g++ train_route.cpp -o train_route.exe; .\train_route.exe
+Execute the compiled program:
+
+```bash
+./train_route
 ```
 
-## Expected Output
+## Usage
 
-When you run the program you will first be required to create a single initial station. The interactive menu is shown only after the first station exists.
+The program presents an interactive menu with the following options:
 
-Example interactive session (user input shown after prompts):
+1. **Insert at beginning**: Add a new station at the start of the route.
+2. **Insert at end**: Add a new station at the end of the route.
+3. **Insert at position**: Add a new station at a specific position (1-based index).
+4. **Delete beginning**: Remove the first station from the route.
+5. **Delete end**: Remove the last station from the route.
+6. **Delete by station name**: Remove a station by its name.
+7. **Display route**: Show the current train route.
+8. **Count stations**: Display the total number of stations.
+9. **Exit**: Quit the program.
 
-========================================
-Train Route Interactive Demo
-========================================
-No stations exist. Please create the first station (required) or type 'exit' to quit: Airport
-Created station 'Airport' as the first station.
-Forward: Airport
+### Input Notes
 
-Choose an action:
- 1) Add station at end
- 2) Add station at beginning
- 3) Insert after station
- 4) Remove station by name
- 5) Remove at beginning
- 6) Remove at end
- 7) Remove at position (1-based)
- 8) Display route (forward/backward)
- 9) Show station count
- 0) Exit
-Choice: 1
-Enter station name to add at end: Central
-Forward: Airport -> Central
-Choice: 1
-Enter station name to add at end: Parkside
-Forward: Airport -> Central -> Parkside
+- Station names can include spaces (e.g., "New York Central").
+- Positions are 1-based (1 for the first station, 2 for the second, etc.).
+- Invalid positions or non-existent station names will display error messages.
+
+## Example Usage
+
+```
+--- Train Route System ---
+1. Insert at beginning
+2. Insert at end
+3. Insert at position
+4. Delete beginning
+5. Delete end
+6. Delete by station name
+7. Display route
+8. Count stations
+9. Exit
+
+Enter choice: 2
+Enter station name: Central Station
+Choice: 2
+Enter station name: Airport Terminal
+Choice: 7
+
+Train Route: Central Station -> Airport Terminal
+
 Choice: 8
-Forward: Airport -> Central -> Parkside
-Backward: Parkside -> Central -> Airport
-Choice: 0
-Exiting. Goodbye!
 
+Total Stations: 2
 
-## Notes
+Choice: 9
+```
 
-- The program frees allocated memory before exiting.
-- Modify `main()` to change demo steps or station names.
+## Code Structure
 
-Enjoy your screenshot! If you want the program to pause between steps for interactive screenshots, I can add short prompts or sleeps — tell me which you'd prefer.
+- **Node**: Struct representing a station with name and next pointer.
+- **TrainRoute**: Class managing the linked list with all operations.
+- **main()**: Interactive menu loop for user input.
+
+## Issues Fixed
+
+- Added `#include <string>` for proper string handling.
+- Implemented destructor to free allocated memory.
+- Changed input handling to use `getline()` for station names with spaces.
+- Added `cin.ignore()` to handle newline characters after integer input.
+
+## License
+
+This project is for educational purposes. Feel free to modify and distribute.

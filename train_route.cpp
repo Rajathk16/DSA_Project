@@ -1,252 +1,253 @@
 #include <iostream>
 #include <string>
-#include <vector>
-#include <iomanip>
-
 using namespace std;
 
-struct Station {
-    string name;
-    Station* prev;
-    Station* next;
+// Node structure for each station
+struct Node {
+    string station;
+    Node* next;
 };
 
-Station* head = nullptr;
-Station* tail = nullptr;
+// Class to manage the train route
+class TrainRoute {
+private:
+    Node* head;
 
-void addAtBeginning(const string& name) {
-    Station* newNode = new Station{ name, nullptr, head };
-    if (head == nullptr) {
-        head = tail = newNode;
-    } else {
-        head->prev = newNode;
+public:
+    TrainRoute() {
+        head = nullptr;
+    }
+
+    ~TrainRoute() {
+        while (head) {
+            Node* temp = head;
+            head = head->next;
+            delete temp;
+        }
+    }
+
+    // --------------------- INSERT OPERATIONS ---------------------
+
+    // 1. Insert at end
+    void insertEnd(string name) {
+        Node* newNode = new Node{name, nullptr};
+
+        if (!head) {
+            head = newNode;
+            return;
+        }
+
+        Node* temp = head;
+        while (temp->next)
+            temp = temp->next;
+
+        temp->next = newNode;
+    }
+
+    // 2. Insert at beginning
+    void insertBeginning(string name) {
+        Node* newNode = new Node{name, head};
         head = newNode;
     }
-}
 
-void addAtEnd(const string& name) {
-    Station* newNode = new Station{ name, tail, nullptr };
-    if (head == nullptr) {
-        head = tail = newNode;
-    } else {
-        tail->next = newNode;
-        tail = newNode;
-    }
-}
+    // 3. Insert at specific position
+    void insertAtPosition(string name, int pos) {
+        Node* newNode = new Node{name, nullptr};
 
-void insertAfter(const string& afterName, const string& newName) {
-    Station* current = head;
-    while (current != nullptr && current->name != afterName) current = current->next;
-    if (current == nullptr) {
-        cout << "[Warning] Station '" << afterName << "' not found.\n";
-        return;
-    }
-    Station* newNode = new Station{ newName, current, current->next };
-    if (current->next != nullptr) current->next->prev = newNode; else tail = newNode;
-    current->next = newNode;
-}
+        if (pos == 1) {
+            newNode->next = head;
+            head = newNode;
+            return;
+        }
 
-void removeStation(const string& name) {
-    Station* current = head;
-    while (current != nullptr && current->name != name) current = current->next;
-    if (current == nullptr) {
-        cout << "[Warning] Station '" << name << "' not found.\n";
-        return;
+        Node* temp = head;
+        for (int i = 1; i < pos - 1 && temp; i++)
+            temp = temp->next;
+
+        if (!temp) {
+            cout << "Invalid position!" << endl;
+            return;
+        }
+
+        newNode->next = temp->next;
+        temp->next = newNode;
     }
-    if (current == head) {
+
+    // --------------------- DELETE OPERATIONS ---------------------
+
+    // 1. Delete first station
+    void deleteBeginning() {
+        if (!head) {
+            cout << "Route is empty!" << endl;
+            return;
+        }
+
+        Node* del = head;
         head = head->next;
-        if (head) head->prev = nullptr; else tail = nullptr;
-    } else if (current == tail) {
-        tail = tail->prev;
-        if (tail) tail->next = nullptr;
-    } else {
-        current->prev->next = current->next;
-        current->next->prev = current->prev;
-    }
-    delete current;
-}
+        delete del;
 
-void removeAtBeginning() {
-    if (head == nullptr) {
-        cout << "[Warning] No stations to remove at beginning.\n";
-        return;
+        cout << "First station deleted.\n";
     }
-    Station* tmp = head;
-    head = head->next;
-    if (head) head->prev = nullptr; else tail = nullptr;
-    delete tmp;
-}
 
-void removeAtEnd() {
-    if (tail == nullptr) {
-        cout << "[Warning] No stations to remove at end.\n";
-        return;
+    // 2. Delete last station
+    void deleteEnd() {
+        if (!head) {
+            cout << "Route is empty!" << endl;
+            return;
+        }
+
+        if (!head->next) {
+            delete head;
+            head = nullptr;
+            cout << "Last station deleted.\n";
+            return;
+        }
+
+        Node* temp = head;
+        while (temp->next->next)
+            temp = temp->next;
+
+        delete temp->next;
+        temp->next = nullptr;
+
+        cout << "Last station deleted.\n";
     }
-    Station* tmp = tail;
-    tail = tail->prev;
-    if (tail) tail->next = nullptr; else head = nullptr;
-    delete tmp;
-}
 
-void removeAtPosition(int pos) {
-    if (pos < 0) {
-        cout << "[Warning] Invalid position.\n";
-        return;
+    // 3. Delete station by name
+    void deleteByName(string name) {
+        if (!head) {
+            cout << "Route is empty!" << endl;
+            return;
+        }
+
+        if (head->station == name) {
+            Node* del = head;
+            head = head->next;
+            delete del;
+            cout << "Station deleted.\n";
+            return;
+        }
+
+        Node* temp = head;
+        while (temp->next && temp->next->station != name)
+            temp = temp->next;
+
+        if (!temp->next) {
+            cout << "Station not found!" << endl;
+            return;
+        }
+
+        Node* del = temp->next;
+        temp->next = temp->next->next;
+        delete del;
+
+        cout << "Station deleted.\n";
     }
-    Station* cur = head;
-    int i = 0;
-    while (cur != nullptr && i < pos) { cur = cur->next; ++i; }
-    if (cur == nullptr) {
-        cout << "[Warning] Position " << pos << " out of range.\n";
-        return;
+
+    // --------------------- DISPLAY ROUTE ---------------------
+
+    void displayRoute() {
+        if (!head) {
+            cout << "No stations in the route!" << endl;
+            return;
+        }
+
+        Node* temp = head;
+        cout << "\nTrain Route: ";
+        while (temp) {
+            cout << temp->station;
+            if (temp->next) cout << " -> ";
+            temp = temp->next;
+        }
+        cout << endl;
     }
-    if (cur == head) { removeAtBeginning(); return; }
-    if (cur == tail) { removeAtEnd(); return; }
-    cur->prev->next = cur->next;
-    cur->next->prev = cur->prev;
-    delete cur;
-}
 
-int countStations() {
-    int cnt = 0;
-    for (Station* cur = head; cur != nullptr; cur = cur->next) ++cnt;
-    return cnt;
-}
+    // --------------------- COUNT STATIONS ---------------------
 
-void displayRouteForward() {
-    cout << "Forward: ";
-    for (Station* cur = head; cur != nullptr; cur = cur->next) {
-        cout << cur->name;
-        if (cur->next) cout << " -> ";
+    void countStations() {
+        int count = 0;
+        Node* temp = head;
+
+        while (temp) {
+            count++;
+            temp = temp->next;
+        }
+
+        cout << "\nTotal Stations: " << count << endl;
     }
-    cout << "\n";
-}
+};
 
-void displayRouteBackward() {
-    cout << "Backward: ";
-    for (Station* cur = tail; cur != nullptr; cur = cur->prev) {
-        cout << cur->name;
-        if (cur->prev) cout << " -> ";
-    }
-    cout << "\n";
-}
-
-void deleteAllStations() {
-    Station* cur = head;
-    while (cur != nullptr) {
-        Station* nxt = cur->next;
-        delete cur;
-        cur = nxt;
-    }
-    head = tail = nullptr;
-}
-
-void printHeader(const string& title) {
-    cout << "========================================\n";
-    cout << title << "\n";
-    cout << "========================================\n";
-}
+// --------------------- MAIN PROGRAM ---------------------
 
 int main() {
-    printHeader("Train Route Interactive Demo");
+    TrainRoute route;
+    int choice, pos;
+    string name;
 
-    string line;
-
-    // Require the user to create the very first station before other operations
-    while (head == nullptr) {
-        cout << "No stations exist. Please create the first station (required) or type 'exit' to quit: ";
-        if (!getline(cin, line)) {
-            cout << "Exiting. Goodbye!\n";
-            return 0;
-        }
-        if (line == "exit" || line == "quit") {
-            cout << "Exiting. Goodbye!\n";
-            return 0;
-        }
-        if (!line.empty()) {
-            addAtEnd(line);
-            cout << "Created station '" << line << "' as the first station.\n";
-            displayRouteForward();
-            break;
-        }
-    }
     while (true) {
-        cout << "\nChoose an action:\n";
-        cout << " 1) Add station at end\n";
-        cout << " 2) Add station at beginning\n";
-        cout << " 3) Insert after station\n";
-        cout << " 4) Remove station by name\n";
-        cout << " 5) Remove at beginning\n";
-        cout << " 6) Remove at end\n";
-        cout << " 7) Remove at position (1-based)\n";
-        cout << " 8) Display route (forward/backward)\n";
-        cout << " 9) Show station count\n";
-        cout << " 0) Exit\n";
-        cout << "Choice: ";
-        if (!getline(cin, line)) break;
-        int choice = -1;
-        try { choice = stoi(line); } catch (...) { cout << "Invalid choice.\n"; continue; }
+        cout << "\n--- Train Route System ---\n";
+        cout << "1. Insert at beginning\n";
+        cout << "2. Insert at end\n";
+        cout << "3. Insert at position\n";
+        cout << "4. Delete beginning\n";
+        cout << "5. Delete end\n";
+        cout << "6. Delete by station name\n";
+        cout << "7. Display route\n";
+        cout << "8. Count stations\n";
+        cout << "9. Exit\n";
 
-        if (choice == 0) break;
+        cout << "\nEnter choice: ";
+        cin >> choice;
+        cin.ignore(); // Ignore the newline character left in the buffer
 
-        string name, afterName;
-        int pos = -1;
         switch (choice) {
             case 1:
-                cout << "Enter station name to add at end: ";
+                cout << "Enter station name: ";
                 getline(cin, name);
-                if (!name.empty()) addAtEnd(name);
-                displayRouteForward();
+                route.insertBeginning(name);
                 break;
+
             case 2:
-                cout << "Enter station name to add at beginning: ";
+                cout << "Enter station name: ";
                 getline(cin, name);
-                if (!name.empty()) addAtBeginning(name);
-                displayRouteForward();
+                route.insertEnd(name);
                 break;
+
             case 3:
-                cout << "Insert after which station (name): ";
-                getline(cin, afterName);
-                cout << "Enter new station name: ";
+                cout << "Enter station name: ";
                 getline(cin, name);
-                if (!afterName.empty() && !name.empty()) insertAfter(afterName, name);
-                displayRouteForward();
+                cout << "Enter position: ";
+                cin >> pos;
+                route.insertAtPosition(name, pos);
                 break;
+
             case 4:
-                cout << "Enter station name to remove: ";
-                getline(cin, name);
-                if (!name.empty()) removeStation(name);
-                displayRouteForward();
+                route.deleteBeginning();
                 break;
+
             case 5:
-                removeAtBeginning();
-                displayRouteForward();
+                route.deleteEnd();
                 break;
+
             case 6:
-                removeAtEnd();
-                displayRouteForward();
+                cout << "Enter station name to delete: ";
+                getline(cin, name);
+                route.deleteByName(name);
                 break;
+
             case 7:
-                cout << "Enter position to remove (1-based): ";
-                getline(cin, line);
-                try { pos = stoi(line); } catch (...) { pos = -1; }
-                if (pos > 0) removeAtPosition(pos - 1);
-                else cout << "Invalid position.\n";
-                displayRouteForward();
+                route.displayRoute();
                 break;
+
             case 8:
-                displayRouteForward();
-                displayRouteBackward();
+                route.countStations();
                 break;
+
             case 9:
-                cout << "Stations: " << countStations() << "\n";
-                break;
+                return 0;
+
             default:
-                cout << "Unknown choice.\n";
+                cout << "Invalid choice! Try again.\n";
         }
     }
-
-    deleteAllStations();
-    cout << "Exiting. Goodbye!\n";
-    return 0;
 }
